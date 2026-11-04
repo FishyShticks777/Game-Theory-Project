@@ -15,24 +15,14 @@ class Cooperator:
             return "D"
     
 
-def PlayGame():
+def PlayGame(neighborhood):
     rounds = 20
     p1_points = 0
     p2_points = 0
     p1_move_log = "Player 1 moves:"
     p2_move_log = "Player 2 moves:"
+    total_neighborhood_points = 0
     
-    neighborhood1 = [[Cooperator(), Cooperator(), Cooperator(), Cooperator(), Cooperator()],
-                    [Cooperator(), Cooperator(), Cooperator(), Cooperator(), Cooperator()],
-                    [Cooperator(), Cooperator(), Defector(), Cooperator(), Cooperator()],
-                    [Cooperator(), Cooperator(), Cooperator(), Cooperator(), Cooperator()],
-                    [Cooperator(), Cooperator(), Cooperator(), Cooperator(), Cooperator()]]
-
-    # neighborhood2 = [[Defector(), Defector(), Defector(), Defector(), Defector()],
-    #                  [Defector(), Defector(), Defector(), Defector(), Defector()],
-    #                  [Defector(), Defector(), Cooperator(), Defector(), Defector()],
-    #                  [Defector(), Defector(), Defector(), Defector(), Defector()],
-    #                  [Defector(), Defector(), Defector(), Defector(), Defector()]]
     for row in range(5):
         for column in range(5):
 
@@ -55,11 +45,11 @@ def PlayGame():
 
                             for i in range(rounds):
                                 if i == 0:
-                                    p1_choice = neighborhood1[row][column].Play(i)
-                                    p2_choice = neighborhood1[neighbor_row][neighbor_column].Play(i)
+                                    p1_choice = neighborhood[row][column].Play(i)
+                                    p2_choice = neighborhood[neighbor_row][neighbor_column].Play(i)
                                 else:
-                                    p1_choice = neighborhood1[row][column].Play(rounds, p2_past_choice)
-                                    p2_choice = neighborhood1[neighbor_row][neighbor_column].Play(rounds, p1_past_choice)
+                                    p1_choice = neighborhood[row][column].Play(i, p2_past_choice)
+                                    p2_choice = neighborhood[neighbor_row][neighbor_column].Play(i, p1_past_choice)
                                 
                                 p1_move_log += f" {p1_choice} "
                                 p2_move_log += f" {p2_choice} "
@@ -80,6 +70,26 @@ def PlayGame():
 
                             print(f"\n{p1_move_log}\n\n{p2_move_log}")
                             print(f"\nPlayer 1 Points: {p1_points}\nPlayer 2 Points: {p2_points}")
+
+                            total_neighborhood_points += p1_points
+                            total_neighborhood_points += p2_points
+
+    print(f"Total neighborhood points: {total_neighborhood_points}")            
         
-PlayGame()
-    
+
+neighborhood1 = [[Cooperator(), Cooperator(), Cooperator(), Cooperator(), Cooperator()],
+                [Cooperator(), Cooperator(), Cooperator(), Cooperator(), Cooperator()],
+                [Cooperator(), Cooperator(), Defector(), Cooperator(), Cooperator()],
+                [Cooperator(), Cooperator(), Cooperator(), Cooperator(), Cooperator()],
+                [Cooperator(), Cooperator(), Cooperator(), Cooperator(), Cooperator()]]
+
+neighborhood2 = [[Defector(), Defector(), Defector(), Defector(), Defector()],
+                 [Defector(), Defector(), Defector(), Defector(), Defector()],
+                 [Defector(), Defector(), Cooperator(), Defector(), Defector()],
+                 [Defector(), Defector(), Defector(), Defector(), Defector()],
+                 [Defector(), Defector(), Defector(), Defector(), Defector()]]
+
+print("Neighborhood 1:\n=====================\n\n")
+PlayGame(neighborhood1)
+print("\nNeighborhood 2:\n=====================\n\n")
+PlayGame(neighborhood2)
