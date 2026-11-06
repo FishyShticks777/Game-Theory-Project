@@ -7,11 +7,11 @@ class Neighborhood:
         self.rows = rows
         self.columns = columns
 
-class Defector:
+class AlwaysDefect:
     def Play(self, round, last_move_from_opponent=""):
         return "D"
 
-class Cooperator:        
+class TitForTat:        
     def Play(self, round, last_move_from_opponent=""):
         if round == 0:
             return "C"
@@ -19,7 +19,61 @@ class Cooperator:
             return "C"
         else:
             return "D"
-    
+
+class Grudger:
+
+    def __init__(self):
+        self.grudge = False
+
+    def Play(self, round, last_move_from_opponent=""):
+        if round == 0:
+            return "C"
+        
+        if last_move_from_opponent == "D":
+            self.grudge = True
+
+
+        if self.grudge:
+            return "D"
+        else:
+            return "C"
+
+
+class Tester:
+
+    def __init__(self):
+        self.exploit = False
+
+    def Play(self, round, last_move_from_opponent=""):
+        if round == 0:
+            return "D"
+        if round == 1:
+            return "C"
+        
+        if round == 2 and last_move_from_opponent == "D":
+            return "C"
+        
+        elif round == 2 and last_move_from_opponent == "C":
+            self.exploit = True
+
+        if self.exploit:
+            if round % 2 == 1:
+                return "C"
+            elif round % 2 == 0:
+                return "D"
+        else:
+            if last_move_from_opponent == "C":
+                return "C"
+
+            else:
+                return "D"
+
+
+class AlwaysCooperate:
+    def Play(self, round, last_move_from_opponent=""):
+        return "C"
+
+
 
 def PlayGame(neighborhood, rows, columns):
     rounds = 20
@@ -43,7 +97,7 @@ def PlayGame(neighborhood, rows, columns):
                     neighbor_column = column + column_offset
 
                     if 0 <= neighbor_row < rows and 0 <= neighbor_column < columns:
-                        if (neighbor_row, neighbor_column) > (row, column):
+                        if neighbor_row > row or (neighbor_row == row and neighbor_column > column): #much clearer logic to understand doesn't change code functionality i just like it this way albeit slightly less efficient.
                             p1_points = 0
                             p2_points = 0
                             p1_move_log = "Player 1 moves:"
@@ -86,36 +140,71 @@ def PlayGame(neighborhood, rows, columns):
 
 
 
-'''neighborhood1_array = [[Cooperator(), Cooperator(), Cooperator(), Cooperator(), Cooperator()],
-                [Cooperator(), Cooperator(), Cooperator(), Cooperator(), Cooperator()],
-                [Cooperator(), Cooperator(), Defector(), Cooperator(), Cooperator()],
-                [Cooperator(), Cooperator(), Cooperator(), Cooperator(), Cooperator()],
-                [Cooperator(), Cooperator(), Cooperator(), Cooperator(), Cooperator()]]
+# neighborhood1_array = [[TitForTat(), TitForTat(), TitForTat(), TitForTat(), TitForTat()],
+#                 [TitForTat(), TitForTat(), TitForTat(), TitForTat(), TitForTat()],
+#                 [TitForTat(), TitForTat(), AlwaysDefect(), TitForTat(), TitForTat()],
+#                 [TitForTat(), TitForTat(), TitForTat(), TitForTat(), TitForTat()],
+#                 [TitForTat(), TitForTat(), TitForTat(), TitForTat(), TitForTat()]]
 
-neighborhood2_array = [[Defector(), Defector(), Defector(), Defector(), Defector()],
-                 [Defector(), Defector(), Defector(), Defector(), Defector()],
-                 [Defector(), Defector(), Cooperator(), Defector(), Defector()],
-                 [Defector(), Defector(), Defector(), Defector(), Defector()],
-                 [Defector(), Defector(), Defector(), Defector(), Defector()]] 
-'''
-
-
-neighborhood1_array = [[Cooperator(), Cooperator(), Cooperator()],
-                        [Cooperator(), Defector(), Cooperator()],
-                        [Cooperator(), Cooperator(), Cooperator()]]
-
-
-neighborhood2_array = [[Defector(), Defector(), Defector()],
-                       [Defector(), Cooperator(), Defector()],
-                       [Defector(), Defector(), Defector()]]
+# neighborhood2_array = [[AlwaysDefect(), AlwaysDefect(), AlwaysDefect(), AlwaysDefect(), AlwaysDefect()],
+#                  [AlwaysDefect(), AlwaysDefect(), AlwaysDefect(), AlwaysDefect(), AlwaysDefect()],
+#                  [AlwaysDefect(), AlwaysDefect(), TitForTat(), AlwaysDefect(), AlwaysDefect()],
+#                  [AlwaysDefect(), AlwaysDefect(), AlwaysDefect(), AlwaysDefect(), AlwaysDefect()],
+#                  [AlwaysDefect(), AlwaysDefect(), AlwaysDefect(), AlwaysDefect(), AlwaysDefect()]] 
 
 
 
-neighborhood1 = Neighborhood(neighborhood1_array, 3, 3)
-neighborhood2 = Neighborhood(neighborhood2_array, 3, 3)
+# neighborhood1_array = [[TitForTat(), TitForTat(), TitForTat()],
+#                         [TitForTat(), AlwaysDefect(), TitForTat()],
+#                         [TitForTat(), TitForTat(), TitForTat()]]
 
 
-print("Neighborhood 1:\n=====================\n\n")
-PlayGame(neighborhood1.neighborhood_array, neighborhood1.rows, neighborhood1.columns)
-print("\nNeighborhood 2:\n=====================\n\n")
-PlayGame(neighborhood2.neighborhood_array, neighborhood2.rows, neighborhood2.columns)
+# neighborhood2_array = [[AlwaysDefect(), AlwaysDefect(), AlwaysDefect()],
+#                        [AlwaysDefect(), TitForTat(), AlwaysDefect()],
+#                        [AlwaysDefect(), AlwaysDefect(), AlwaysDefect()]]
+
+
+# neighborhood1 = Neighborhood(neighborhood1_array, 5, 5)         #Result: Neighborhood 1: 8024 points, Neighborhood 2: 2904 points on a 5x5 neighborhood grid
+# neighborhood2 = Neighborhood(neighborhood2_array, 5, 5)
+
+# neighborhood1 = Neighborhood(neighborhood1_array, 3, 3)       #Result: Neighborhood 1: 1784 points, Neighborhood 2: 824 points on a 3x3 neighborhood grid
+# neighborhood2 = Neighborhood(neighborhood2_array, 3, 3)
+
+
+
+
+# print("Neighborhood 1:\n=====================\n\n")
+# PlayGame(neighborhood1.neighborhood_array, neighborhood1.rows, neighborhood1.columns)
+# print("\nNeighborhood 2:\n=====================\n\n")
+# PlayGame(neighborhood2.neighborhood_array, neighborhood2.rows, neighborhood2.columns)        
+
+
+
+# neighborhood_test_array = [[Grudger(), TitForTat()]]           # Result: Total Cooperation from Both Sides.
+# print("Neighborhood Test:\n=====================\n\n")
+# PlayGame(neighborhood_test_array, 1, 2)                          
+
+
+# neighborhood_test_2_array = [[Grudger(), AlwaysDefect()]]           # Result: Grudger will defect after AlwaysDefect defects. Results are Exactly like the Cooperator vs Defector scenario.
+# print("Neighborhood Test 2:\n=====================\n\n")
+# PlayGame(neighborhood_test_2_array, 1, 2)                         
+
+# neighborhood_test_3_array = [[Tester(), AlwaysDefect()]]
+# neighborhood_test_3 = Neighborhood(neighborhood_test_3_array, 1, 2)
+# PlayGame(neighborhood_test_3.neighborhood_array, neighborhood_test_3.rows, neighborhood_test_3.columns) # Result: Tester loses badly to always defect by having 10 points less.
+
+
+# neighborhood_test_4_array = [[Tester(), TitForTat()]]
+# neighborhood_test_4 = Neighborhood(neighborhood_test_4_array, 1, 2)
+# PlayGame(neighborhood_test_4.neighborhood_array, neighborhood_test_4.rows, neighborhood_test_4.columns) # Result: Tester and Tit for Tat tie with each other because the two defections and cooperations and final mutual cooperation after the first few sequences cancel out.
+
+
+# neighborhood_test_4_array = [[Tester(), Grudger()]]
+# neighborhood_test_4 = Neighborhood(neighborhood_test_4_array, 1, 2)
+# PlayGame(neighborhood_test_4.neighborhood_array, neighborhood_test_4.rows, neighborhood_test_4.columns)  # Result: Tester loses to Grudger by 5 points because after the first defection, Grudger doesn't forgive and goes to always defect
+
+#FINAL TEST FOR DAY 6. THIS WILL SHOW HOW TESTER EXPLOITS AN ALWAYS COOPERATING NAIVE ALGORIHTM!!!!
+
+neighborhood_test_5_array = [[Tester(), AlwaysCooperate()]]
+neighborhood_test_5 = Neighborhood(neighborhood_test_5_array, 1, 2)
+PlayGame(neighborhood_test_5.neighborhood_array, neighborhood_test_5.rows, neighborhood_test_5.columns) # Tester took advantage of the naive Always Cooperate method and Alternated between Defection and Cooperation to be safe. Ultimately, Tester won by 50 points with the scores being 80 for Tester and 30 for Always Cooperate. 
