@@ -1,4 +1,4 @@
-import os
+import random
 
 
 class Neighborhood:
@@ -38,6 +38,9 @@ class Grudger:
         else:
             return "C"
 
+    def Reset(self):
+        self.grudge = False
+
 
 class Tester:
 
@@ -68,15 +71,35 @@ class Tester:
             else:
                 return "D"
 
+    def Reset(self):
+        self.exploit = False
+
 
 class AlwaysCooperate:
     def Play(self, round, last_move_from_opponent=""):
         return "C"
 
 
+class TitForTwoTats:
+    def __init__(self):
+        self.moves = []
 
-def PlayGame(neighborhood, rows, columns):
-    rounds = 20
+    def Play(self, round, last_move_from_opponent=" "):
+
+        self.moves += last_move_from_opponent
+        if round < 2:
+            return "C"
+        else:
+            if self.moves[-2:] == ["D", "D"]:
+                return "D"
+            else:
+                return "C"
+
+    def Reset(self):
+        self.moves = []
+
+
+def PlayGame(neighborhood, rows, columns, rounds=20):
     p1_points = 0
     p2_points = 0
     p1_move_log = "Player 1 moves:"
@@ -134,7 +157,8 @@ def PlayGame(neighborhood, rows, columns):
                             total_neighborhood_points += p1_points
                             total_neighborhood_points += p2_points
 
-    print(f"Total neighborhood points: {total_neighborhood_points}")            
+    print(f"Total neighborhood points: {total_neighborhood_points}")   
+    print(f"Rounds played per matchup: {rounds}\n\n")         
         
 
 
@@ -205,6 +229,19 @@ def PlayGame(neighborhood, rows, columns):
 
 #FINAL TEST FOR DAY 6. THIS WILL SHOW HOW TESTER EXPLOITS AN ALWAYS COOPERATING NAIVE ALGORIHTM!!!!
 
-neighborhood_test_5_array = [[Tester(), AlwaysCooperate()]]
-neighborhood_test_5 = Neighborhood(neighborhood_test_5_array, 1, 2)
-PlayGame(neighborhood_test_5.neighborhood_array, neighborhood_test_5.rows, neighborhood_test_5.columns) # Tester took advantage of the naive Always Cooperate method and Alternated between Defection and Cooperation to be safe. Ultimately, Tester won by 50 points with the scores being 80 for Tester and 30 for Always Cooperate. 
+# neighborhood_test_5_array = [[Tester(), AlwaysCooperate()]]
+# neighborhood_test_5 = Neighborhood(neighborhood_test_5_array, 1, 2)
+# PlayGame(neighborhood_test_5.neighborhood_array, neighborhood_test_5.rows, neighborhood_test_5.columns, random.randint(5, 20)) # Tester took advantage of the naive Always Cooperate method and Alternated between Defection and Cooperation to be safe. Ultimately, Tester won by 50 points with the scores being 80 for Tester and 30 for Always Cooperate. 
+
+#lets see now how tit for two tats plays
+
+# neighborhood_test_6_array = [[TitForTwoTats(), AlwaysDefect()]]
+# neighborhood_test_6 = Neighborhood(neighborhood_test_6_array, 1, 2)
+# PlayGame(neighborhood_test_6.neighborhood_array, neighborhood_test_6.rows, neighborhood_test_6.columns, random.randint(5, 20)) #Tit for Two Tats was a super forgiving strategy and thus it lost to Always Defect by 10 points in a 6 round game (4, 14).
+
+# neighborhood_test_7_array = [[Tester(), TitForTwoTats()]]
+# neighborhood_test_7 = Neighborhood(neighborhood_test_7_array, 1, 2)
+# PlayGame(neighborhood_test_7.neighborhood_array, neighborhood_test_7.rows, neighborhood_test_7.columns, random.randint(5, 20)) # Since TitForTwoTats never faced two consecutive defections, it always cooperated with Tester because Tester alternated between Defection and Cooperation to exploit this strategy
+
+
+# I am concluding testing for Tit for Two tats as I have a good understanding on how everything will play out, however while this method seems highly inefficient, we haven't added noise to these games yet. I will re-test ALL of the algorithms to see how they play with noise.
