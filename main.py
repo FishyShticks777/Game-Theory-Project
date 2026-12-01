@@ -13,9 +13,9 @@ class Neighborhood:
 class AlwaysDefect:
     def Play(self, round, last_move_from_opponent=""):
         if random.random() < 0.1:
-            return "C"
+            return ["C", True]
         else:
-            return "D"
+            return ["D", False]
         
     def Reset(self):
         return
@@ -24,20 +24,20 @@ class TitForTat:
     def Play(self, round, last_move_from_opponent=""):
         if round == 0:
             if random.random() < 0.1:
-                return "D"
+                return ["D", True]
             else:
-                return "C"
+                return ["C", False]
                 
         if last_move_from_opponent == "C":
             if random.random() < 0.1:
-                return "D"    
-            return "C"
+                return ["D", True]    
+            return ["C", False]
             
         else:
             if random.random() < 0.1:
-                return "C"
+                return ["C", True]
             else:
-                return "D"
+                return ["D", False]
             
     def Reset(self):
         return
@@ -50,9 +50,9 @@ class Grudger:
     def Play(self, round, last_move_from_opponent=""):
         if round == 0:
             if random.random() < 0.1:
-                return "D"
+                return ["D", True]
             else:
-                return "C"
+                return ["C", False]
         
         if last_move_from_opponent == "D":
             self.grudge = True
@@ -60,14 +60,14 @@ class Grudger:
 
         if self.grudge:
             if random.random() < 0.1:
-                return "C"
+                return ["C", True]
             else:
-                return "D"
+                return ["D", False]
         else:
             if random.random() < 0.1:
-                return "D"
+                return ["D", True]
             else:   
-                return "C"
+                return ["C", False]
 
     def Reset(self):
         self.grudge = False
@@ -82,21 +82,21 @@ class Tester:
     def Play(self, round, last_move_from_opponent=""):
         if round == 0:
             if random.random() < 0.1:
-                return "C"
+                return ["C", True]
             else:
-                return "D"
+                return ["D", False]
                 
         if round == 1:
             if random.random() < 0.1:
-                return "D"
+                return ["D", True]
             else:
-                return "C"
+                return ["C", False]
         
         if round == 2 and last_move_from_opponent == "D":
             if random.random() < 0.1:
-                return "D"
+                return ["D", True]
             else:
-                return "C"
+                return ["C", False]
         
         elif round == 2 and last_move_from_opponent == "C":
             self.exploit = True
@@ -104,27 +104,27 @@ class Tester:
         if self.exploit:
             if round % 2 == 1:
                 if random.random() < 0.1:
-                    return "D"
+                    return ["D", True]
                 else:
-                    return "C"
+                    return ["C", False]
                     
             elif round % 2 == 0:
                 if random.random() < 0.1:
-                    return "C"
+                    return ["C", True]
                 else:
-                    return "D"
+                    return ["D", False]
         else:
             if last_move_from_opponent == "C":
                 if random.random() < 0.1:
-                    return "D"
+                    return ["D", True]
                 else:
-                    return "C"
+                    return ["C", False]
 
             else:
                 if random.random() < 0.1:
-                    return "C"
+                    return ["C", True]
                 else:
-                    return "D"
+                    return ["D", False]
 
     def Reset(self):
         self.exploit = False
@@ -133,9 +133,9 @@ class Tester:
 class AlwaysCooperate:
     def Play(self, round, last_move_from_opponent=""):
         if random.random() < 0.1:
-            return "D"
+            return ["D", True]
         else:
-            return "C"
+            return ["C", False]
     def Reset(self):
         return
 
@@ -149,20 +149,20 @@ class TitForTwoTats:
         self.moves += last_move_from_opponent
         if round < 2:
             if random.random() < 0.1:
-                return "D"
+                return ["D", True]
             else:
-                return "C"
+                return ["C", False]
         else:
             if self.moves[-2:] == ["D", "D"]:
                 if random.random() < 0.1:
-                    return "C"
+                    return ["C", True]
                 else:
-                    return "D"
+                    return ["D", False]
             else:
                 if random.random() < 0.1:
-                    return "D"
+                    return ["D", True]
                 else:
-                    return "C"
+                    return ["C", False]
 
     def Reset(self):
         self.moves = []
@@ -190,36 +190,36 @@ def PlayGame(neighborhood, rows, columns, rounds=20):
                         if neighbor_row > row or (neighbor_row == row and neighbor_column > column): #much clearer logic to understand doesn't change code functionality i just like it this way albeit slightly less efficient.
                             p1_points = 0
                             p2_points = 0
-                            p1_move_log = f"[{row}, {column}] moves:"
-                            p2_move_log = f"[{neighbor_row}, {neighbor_column}] moves:"
+                            p1_move_log = f"[{row}, {column}] moves:\n"
+                            p2_move_log = f"[{neighbor_row}, {neighbor_column}] moves:\n"
 
                             for i in range(rounds):
                                 if i == 0:
                                     p1_choice = neighborhood[row][column].Play(i)
                                     p2_choice = neighborhood[neighbor_row][neighbor_column].Play(i)
                                 else:
-                                    p1_choice = neighborhood[row][column].Play(i, p2_past_choice)
-                                    p2_choice = neighborhood[neighbor_row][neighbor_column].Play(i, p1_past_choice)
+                                    p1_choice = neighborhood[row][column].Play(i, p2_past_choice[0])
+                                    p2_choice = neighborhood[neighbor_row][neighbor_column].Play(i, p1_past_choice[0])
                                 
-                                p1_move_log += f" {p1_choice} "
-                                p2_move_log += f" {p2_choice} "
+                                p1_move_log += f" {p1_choice[0]} [noise: {p1_choice[1]}] \n"
+                                p2_move_log += f" {p2_choice[0]} [noise: {p2_choice[1]}] \n"
                                 
-                                if p1_choice == "C" and p2_choice == "C":
+                                if p1_choice[0] == "C" and p2_choice[0] == "C":
                                     p1_points +=3
                                     p2_points +=3
-                                elif p1_choice == "D" and p2_choice == "C":
+                                elif p1_choice[0] == "D" and p2_choice[0] == "C":
                                     p1_points +=5
-                                elif p1_choice == "C" and p2_choice == "D":
+                                elif p1_choice[0] == "C" and p2_choice[0] == "D":
                                     p2_points+=5
                                 else:
                                     p1_points +=1
                                     p2_points +=1
 
-                                p1_past_choice = p1_choice
-                                p2_past_choice = p2_choice
+                                p1_past_choice = p1_choice[0]
+                                p2_past_choice = p2_choice[0]
 
-                            print(f"\n{p1_move_log}\n\n{p2_move_log}")
-                            print(f"[{row}, {column}] Points: {p1_points}\n[{neighbor_row}, {neighbor_column}] Points: {p2_points}")
+                            print(f"\n{p1_move_log}{p2_move_log}")
+                            print(f"[{row}, {column}] Points: {p1_points}\n\n[{neighbor_row}, {neighbor_column}] Points: {p2_points}")
                             neighborhood[row][column].Reset()
                             neighborhood[neighbor_row][neighbor_column].Reset()
                             
@@ -231,28 +231,8 @@ def PlayGame(neighborhood, rows, columns, rounds=20):
     print(f"Total neighborhood points: {total_neighborhood_points}")   
     print(f"Rounds played per matchup: {rounds}\n\n")         
         
-
-
- 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+        
+        
 
 # neighborhood1_array = [[TitForTat(), TitForTat(), TitForTat(), TitForTat(), TitForTat()],
 #                 [TitForTat(), TitForTat(), TitForTat(), TitForTat(), TitForTat()],
@@ -306,9 +286,9 @@ def PlayGame(neighborhood, rows, columns, rounds=20):
 #print("Neighborhood Test 2:\n=====================\n\n")
 #PlayGame(neighborhood_test_2.neighborhood_array, neighborhood_test_2.rows, neighborhood_test_2.columns)                         
 
-# neighborhood_test_3_array = [[Tester(), AlwaysDefect()]]
-# neighborhood_test_3 = Neighborhood(neighborhood_test_3_array, 1, 2)
-# PlayGame(neighborhood_test_3.neighborhood_array, neighborhood_test_3.rows, neighborhood_test_3.columns) # Result: Tester loses badly to always defect by having 10 points less.
+neighborhood_test_3_array = [[Tester(), AlwaysDefect()]]
+neighborhood_test_3 = Neighborhood(neighborhood_test_3_array, 1, 2)
+PlayGame(neighborhood_test_3.neighborhood_array, neighborhood_test_3.rows, neighborhood_test_3.columns) # Result: Tester loses badly to always defect by having 10 points less.
 
 
 # neighborhood_test_4_array = [[Tester(), TitForTat()]]
@@ -331,10 +311,9 @@ def PlayGame(neighborhood, rows, columns, rounds=20):
 # neighborhood_test_6_array = [[TitForTwoTats(), AlwaysDefect()]]
 # neighborhood_test_6 = Neighborhood(neighborhood_test_6_array, 1, 2)
 # PlayGame(neighborhood_test_6.neighborhood_array, neighborhood_test_6.rows, neighborhood_test_6.columns, random.randint(5, 20)) #Tit for Two Tats was a super forgiving strategy and thus it lost to Always Defect by 10 points in a 6 round game (4, 14).
-
-neighborhood_test_7_array = [[TitForTat(), TitForTwoTats()]]
-neighborhood_test_7 = Neighborhood(neighborhood_test_7_array, 1, 2)
-PlayGame(neighborhood_test_7.neighborhood_array, neighborhood_test_7.rows, neighborhood_test_7.columns) # Since TitForTwoTats never faced two consecutive defections, it always cooperated with Tester because Tester alternated between Defection and Cooperation to exploit this strategy
+#neighborhood_test_7_array = [[TitForTat(), TitForTwoTats()]]
+#neighborhood_test_7 = Neighborhood(neighborhood_test_7_array, 1, 2)
+#PlayGame(neighborhood_test_7.neighborhood_array, neighborhood_test_7.rows, neighborhood_test_7.columns) # Since TitForTwoTats never faced two consecutive defections, it always cooperated with Tester because Tester alternated between Defection and Cooperation to exploit this strategy
 
 
 
